@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>TechQuiz</title>
+    <link rel="stylesheet" href="style.css">
+   
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="Logo.png" alt="logo">
+            <div class="name">
+            <span id="tech">Tech</span><span id="quiz">Quiz</span>
+            </div>
+                
+        </div>
+        <div class="nav-links hidden" id="navContainer">
+            <ul>
+                <li><a href="#mainApp">Home</a></li>
+                <li><a href="#leader">Leaderboard</a></li>
+                <li><a href="#subject">Subject</a></li>
+                 <li><a href="#about">About</a></li>
+                <li><button class="logout-btn" onclick="logout()">Logout</button></li>
+            </ul>
+        </div>
+        
+    </nav>
+
+    <!-- login page-->
+    <section class="auth-page" id="authSection">
+        <div class="auth-left">
+            <div class="hero">
+                <h1>Hello, </h1> <h1 class="welcome">Welcome</h1>
+            </div>
+        
+            <p id="quote" class="dynamic-quote"></p>
+            <span id="author" class="quote-author"></span>
+        </div>
+
+        <div class="auth-right">
+            <h2>Login / Register</h2>
+            <p class="auth-note">Register first if you are a new user.</p>
+            <label for="username">Name</label>
+            <input type="text" id="username" placeholder="Username" minlength="4" maxlength="10" required>
+            <label for="password">Password</label>
+            <div class="password-wrapper"> 
+    <input type="password" id="password" placeholder="Password" minlength="6" maxlength="12" required>
+    <span class="toggle-password" id="togglePassword">Hide</span>
+</div>
+            <button class="green-btn" onclick="login()">Login</button>
+            <button class="orange-btn" onclick="register()">Register</button>
+            
+        </div>
+    </section>
+
+    <!-- MAIN HOME -->
+    <section class="home hidden" id="mainApp">
+
+        <header class="home-header">
+            <h2>Dashboard</h2>
+        </header>
+
+        <!-- START QUIZ -->
+        <div class="hero-banner">
+            <h1>Start a New Preparation</h1>
+            <button class="orange-btn" onclick="openQuizSetup()">Start Practice</button>
+        </div>
+
+        <!-- QUIZ SETUP BOX -->
+        <div id="quizSetup" class="setup-box hidden">
+            <h3>Select Category</h3>
+            <select id="categorySelect"></select>
+
+            <h3>Select Number of Questions</h3>
+            <select id="questionCountSelect">
+                <option value="5">5 Questions</option>
+                <option value="10">10 Questions</option>
+                <option value="15">15 Questions</option>
+                <option value="20">20 Questions</option>
+            </select>
+
+
+        <button class="green-btn" onclick="startQuiz()">Start Now</button>
+        </div>
+
+        <!-- LEADERBOARD -->
+        <div class="leaderboard " id="leader">
+            <h3>🏆 Leaderboard</h3>
+            <div id="leaderboardList"></div>
+        </div>
+
+        <!-- CATEGORIES of subjects -->
+        <div class="categories">
+            <h3 id="subject">Subjects Name</h3>
+            <div class="category-grid" id="categoryGrid"></div>
+        </div>
+
+        <!-- About Section -->
+         <div id="about"><h3>About</h3>
+           <div class="about-box-2">
+            <div class="about-box 1"><p>>We are a team of enthusiastic students passionate about learning, technology, and creativity. This platform is designed to make learning fun, interactive, and engaging through quizzes on various topics.
+                Our goal is to help users improve their knowledge, test their skills, and learn in an enjoyable way. We believe that quizzes are one of the best ways to learn faster and remember better.
+                This project is developed as part of our academic learning and practical experience in web development. We have used modern web technologies to create a simple, user-friendly, and responsive quiz platform. </p>
+             <br>  <p>  Thank you for visiting our website. We hope you enjoy playing quizzes and learning with us.<span style='font-size:20px;'>&#128516;</span></P>
+                
+            </div>
+           </div>
+         </div>
+
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quizSection" class="quiz-container hidden">
+        <div class="quiz-card">
+            <div class="quiz-top">
+                <div class="timer">⏱ <span id="timeLeft">15</span>s</div>
+            </div>
+            <h2 id="questionTitle"></h2>
+            <div id="options"></div>
+        </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="resultSection" class="result-container hidden">
+        <div class="result-box">
+            <h2 id="resultHeading"></h2>
+            <p id="resultText"></p>
+            <button class="orange-btn" onclick="goHome()">Back Home</button>
+        </div>
+    </section>
+
+    <footer>
+        <p> &copy; 2026 TechQuiz. All rights reserved.</p>
+        <p>
+        <a href="#">Privacy Policy</a> .
+        <a href="#">Terms of Service</a> 
+        </p>
+        <p>Designed & Developed by Anshul and Harsh&#128153;</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
