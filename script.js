@@ -1,36 +1,3 @@
-let currentUser = null;
-
-/* ================= AUTH ================= */
-
-function register() {
-    let u = username.value.trim();
-    let p = password.value.trim();
-
-    if (!u || !p) {
-        alert("Please enter username & password");
-        return;
-    }
-
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    if (users.find(x => x.u === u)) {
-        alert("User already exists. Please login.");
-        return;
-    }
-
-    users.push({ u, p, history: [] });
-    localStorage.setItem("users", JSON.stringify(users));
-
-    currentUser = { u, p, history: [] };
-
-    authSection.classList.add("hidden");
-    
-    mainApp.classList.remove("hidden");
-    navContainer.classList.remove("hidden")
-    updateLeaderboard();
-    initCategories();
-}
-
 const quotes = [
     
     {
@@ -96,47 +63,88 @@ const quotes = [
   ];
 
 
-const quoteElement = document.getElementById("quote");
-const authorElement = document.getElementById("author");
 
-function changeQuote(){
-    quoteElement.classList.add("fade");
-    authorElement.classList.add("fade");
+let currentUser = null;
 
-    setTimeout(() => {
-        const randomIndex = Math.floor(Math.random() *20);
+const SESSION_KEY = "techquiz_current_user";
 
-        quoteElement.textContent = `"${quotes[randomIndex].text}"`;
-        authorElement.textContent = `- ${quotes[randomIndex].author}`;
+/* ================= AUTH ================= */
 
-        quoteElement.classList.remove("fade");
-        authorElement.classList.remove("fade");
-    }, 600);
+function openDashboard(user) {
+
+    currentUser = user;
+
+    authSection.classList.add("hidden");
+    mainApp.classList.remove("hidden");
+    navContainer.classList.remove("hidden");
+
+    updateLeaderboard();
+    initCategories();
+    loadHistory();
+    updateStats();
 }
 
-changeQuote();
-setInterval(changeQuote, 6000);
+/* ================= REGISTER ================= */
 
+function register() {
+
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+
+    if (!u || !p) {
+        alert("Please enter username and password");
+        return;
+    }
+
+    if (u.length < 4 || u.length > 10) {
+        alert("Username must be between 4 and 10 characters");
+        return;
+    }
+
+    if (p.length < 6 || p.length > 12) {
+        alert("Password must be between 6 and 12 characters");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (users.find(x => x.u === u)) {
+        alert("User already exists. Please login.");
+        return;
+    }
+
+    let newUser = {
+        u: u,
+        p: p,
+        history: []
+    };
+
+    users.push(newUser);
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    // Save login session
+    localStorage.setItem(SESSION_KEY, u);
+
+    openDashboard(newUser);
+}
+
+/* ================= LOGIN ================= */
 
 function login() {
-    if(username.value.length < 4){
-        alert("Username must be atleast 4 characters");
+
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+
+    if (u.length < 4 || u.length > 10) {
+        alert("Username must be between 4 and 10 characters");
         return;
     }
-    else if(username.value.length > 10){
-        alert("Username must be atleast 10 characters");
+
+    if (p.length < 6 || p.length > 12) {
+        alert("Password must be between 6 and 12 characters");
         return;
     }
-     if(password.value.length < 6){
-        alert("password must be atleast 6 characters");
-        return;
-    }
-    else if(password.value.length > 12){
-        alert("password must be atleast 12 characters");
-        return;
-    }
-    let u = username.value.trim();
-    let p = password.value.trim();
 
     let users = JSON.parse(localStorage.getItem("users")) || [];
 
@@ -147,19 +155,41 @@ function login() {
         return;
     }
 
-    currentUser = user;
+    // Save login session
+    localStorage.setItem(SESSION_KEY, user.u);
 
-    authSection.classList.add("hidden");
-    navContainer.classList.remove("hidden")
-    mainApp.classList.remove("hidden");
-    updateLeaderboard();
-
-    initCategories();
-    loadHistory();
-    updateStats();
+    openDashboard(user);
 }
 
+/* ================= RESTORE SESSION ================= */
+
+function restoreSession() {
+
+    let savedUsername = localStorage.getItem(SESSION_KEY);
+
+    if (!savedUsername) {
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let user = users.find(x => x.u === savedUsername);
+
+    if (user) {
+        openDashboard(user);
+    } else {
+        localStorage.removeItem(SESSION_KEY);
+    }
+}
+
+/* ================= LOGOUT ================= */
+
 function logout() {
+
+    localStorage.removeItem(SESSION_KEY);
+
+    currentUser = null;
+
     location.reload();
 }
 
@@ -836,16 +866,34 @@ function endQuiz() {
 
 function saveHistory(score, percent) {
 
-    let users = JSON.parse(localStorage.getItem("users"));
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (!currentUser) {
+        console.error("No user is currently logged in.");
+        return;
+    }
+
     let user = users.find(x => x.u === currentUser.u);
 
-    user.history.push({ score, percent });
+    if (!user) {
+        console.error("User not found in localStorage.");
+        return;
+    }
+
+    if (!Array.isArray(user.history)) {
+        user.history = [];
+    }
+
+    user.history.push({
+        score,
+        percent
+    });
 
     localStorage.setItem("users", JSON.stringify(users));
 
     currentUser = user;
-    updateLeaderboard();
 
+    updateLeaderboard();
 }
 
 function loadHistory() {
@@ -920,4 +968,5 @@ function updateLeaderboard() {
     });
 }
 
-
+// inialiaze app
+restoreSession();
